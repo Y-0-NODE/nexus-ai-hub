@@ -2,11 +2,11 @@
 <html lang="zh-CN" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nexus AI Hub · 多智能体协同操作平台</title>
   <!-- 加载 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 加载 Inter 字体 -->
+  <!-- 加载 Inter & JetBrains Mono 字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -47,7 +47,9 @@
       background-color: #09090b;
       color: #f4f4f5;
       font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-      overflow-x: hidden;
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
     }
     /* 精致自定义滚动条 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -154,46 +156,49 @@
     }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col overflow-hidden bg-bg-base text-zinc-100 antialiased">
+<body class="w-screen flex flex-col overflow-hidden bg-bg-base text-zinc-100 antialiased">
 
   <!-- 1. 顶部导航栏 -->
-  <header class="h-14 shrink-0 border-b border-border-subtle bg-bg-surface/90 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
+  <header class="h-14 shrink-0 border-b border-border-subtle bg-bg-surface/90 backdrop-blur-md px-2.5 sm:px-4 flex items-center justify-between gap-2 z-30">
     <!-- 左侧 Logo 与移动端侧边栏开关 -->
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-2 min-w-0">
       <button id="toggleLeftBtn" class="lg:hidden p-2 rounded-lg hover:bg-bg-hover text-zinc-400 hover:text-white transition" title="切换智能体列表">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
       </button>
       <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
       </div>
-      <div class="flex items-baseline gap-2 truncate">
-        <span class="font-semibold tracking-tight text-sm sm:text-[15px] text-white">Nexus AI Hub</span>
-        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-border-subtle">v2.4</span>
+      <div class="flex items-baseline gap-1.5 truncate">
+        <span class="font-semibold tracking-tight text-sm sm:text-[15px] text-white truncate">Nexus AI Hub</span>
+        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-border-subtle">v2.5</span>
       </div>
     </div>
 
     <!-- 中间全局搜索 / 快捷指令按钮 -->
-    <button id="openCmdPaletteBtn" class="hidden md:flex items-center gap-2.5 w-72 lg:w-80 px-3 py-1.5 rounded-lg bg-bg-base border border-border-default hover:border-border-strong text-zinc-400 hover:text-zinc-200 text-xs transition group">
+    <button id="openCmdPaletteBtn" class="hidden md:flex items-center gap-2.5 w-64 lg:w-80 px-3 py-1.5 rounded-lg bg-bg-base border border-border-default hover:border-border-strong text-zinc-400 hover:text-zinc-200 text-xs transition group">
       <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-      <span class="flex-1 text-left">搜索智能体、工具或快捷指令...</span>
+      <span class="flex-1 text-left">搜索智能体、API 或快捷指令...</span>
       <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">⌘K</kbd>
     </button>
 
     <!-- 右侧状态指示与操作按钮 -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-bg-base border border-border-subtle text-xs">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <button id="openApiModalBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-bg-base hover:bg-bg-elevated border border-border-default hover:border-indigo-500/50 text-xs transition cursor-pointer" title="配置 BYOK API Key">
+        <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="apiStatusText" class="hidden sm:inline text-zinc-300 font-medium">演示模式</span>
+        <span class="sm:hidden text-zinc-300 font-medium">API</span>
+      </button>
+
+      <div class="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-full bg-bg-base border border-border-subtle text-xs">
         <span class="text-zinc-400">已接入 <strong id="topAgentCount" class="text-zinc-100 font-medium">6</strong> 个</span>
         <span class="text-zinc-700">|</span>
         <span class="text-emerald-400 font-medium">在线</span>
       </div>
 
-      <button id="openAddModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-sm shadow-indigo-600/30 transition cursor-pointer">
+      <button id="openAddModalBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-sm shadow-indigo-600/30 transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
-        <span>接入新智能体</span>
+        <span class="hidden sm:inline">接入新智能体</span>
+        <span class="sm:hidden">接入</span>
       </button>
 
       <button id="toggleRightBtn" class="p-2 rounded-lg hover:bg-bg-hover text-zinc-400 hover:text-white border border-transparent hover:border-border-subtle transition" title="展开/收起参数面板">
@@ -204,6 +209,9 @@
 
   <!-- 主体三栏工作区 -->
   <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- 移动端侧边栏遮罩 -->
+    <div id="mobileBackdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-10 xl:hidden"></div>
 
     <!-- 2. 左侧边栏：智能体矩阵 -->
     <aside id="leftSidebar" class="w-72 shrink-0 border-r border-border-subtle bg-bg-surface flex flex-col min-h-0 absolute lg:relative inset-y-0 left-0 z-20 -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
@@ -240,57 +248,59 @@
 
       <!-- 底部统计 -->
       <div class="px-3 py-2 border-t border-border-subtle flex items-center justify-between text-[11px] text-zinc-500 bg-bg-base/50">
-        <span id="sidebarStats">共 6 个智能体 · 4 个在线</span>
-        <span class="font-mono text-zinc-600">API v1</span>
+        <span id="sidebarStats">共 6 个智能体 · 4 个活跃</span>
+        <span class="font-mono text-zinc-600">BYOK</span>
       </div>
     </aside>
 
     <!-- 3. 中央主工作区：交互控制台 -->
     <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-bg-base relative">
       <!-- 视图切换标签栏 -->
-      <div class="h-11 shrink-0 border-b border-border-subtle px-3 sm:px-5 flex items-center justify-between bg-bg-surface/40">
-        <div class="flex items-center gap-1" id="viewTabs">
-          <button data-view="chat" class="view-tab active px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+      <div class="h-11 shrink-0 border-b border-border-subtle px-2.5 sm:px-5 flex items-center justify-between gap-2 bg-bg-surface/40">
+        <div class="flex items-center gap-1 overflow-x-auto" id="viewTabs">
+          <button data-view="chat" class="view-tab active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
             <span>智能对话</span>
           </button>
-          <button data-view="workflow" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <button data-view="workflow" class="view-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0 text-zinc-400">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-            <span>工作流编排</span>
+            <span>工作流</span>
           </button>
-          <button data-view="logs" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <button data-view="logs" class="view-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0 text-zinc-400">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>运行日志</span>
+            <span>日志</span>
           </button>
         </div>
 
-        <div id="activeModeBadge" class="hidden sm:flex items-center gap-1.5 text-[11px] text-zinc-400">
-          <!-- 动态展示当前激活状态 -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="activeModeBadge" class="hidden md:flex items-center gap-1.5 text-[11px] text-zinc-400 mr-2"></div>
+          <button id="exportMdBtn" class="px-2 py-1 rounded-md bg-bg-elevated hover:bg-bg-hover border border-border-default text-[11px] text-zinc-300 transition cursor-pointer" title="导出当前对话为 Markdown">导出 MD</button>
+          <button id="exportJsonBtn" class="px-2 py-1 rounded-md bg-bg-elevated hover:bg-bg-hover border border-border-default text-[11px] text-zinc-300 transition cursor-pointer" title="导出当前对话为 JSON">导出 JSON</button>
         </div>
       </div>
 
       <!-- 视图 A：智能对话 -->
       <section id="view-chat" class="flex-1 flex flex-col min-h-0">
         <!-- 对话消息流 -->
-        <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
           <!-- 动态渲染欢迎卡片与消息 -->
         </div>
 
         <!-- 底部输入区 -->
-        <div class="shrink-0 p-3 sm:px-6 sm:pb-4 border-t border-border-subtle bg-bg-base/95 backdrop-blur">
+        <div class="shrink-0 p-2.5 sm:px-6 sm:pb-4 border-t border-border-subtle bg-bg-base/95 backdrop-blur">
           <div class="max-w-4xl mx-auto rounded-2xl bg-bg-surface border border-border-default focus-within:border-indigo-500/60 focus-within:ring-1 focus-within:ring-indigo-500/20 transition shadow-lg">
             <textarea
               id="chatInput"
               rows="2"
               placeholder="输入指令或问题，Enter 发送，Shift + Enter 换行..."
-              class="w-full bg-transparent px-4 pt-3 pb-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none max-h-40"
+              class="w-full bg-transparent px-3.5 pt-3 pb-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none max-h-40"
             ></textarea>
             <div class="px-3 pb-2.5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1">
                 <button type="button" id="attachMockBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-bg-hover transition" title="挂载上下文文件">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                 </button>
-                <button type="button" id="toolQuickBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-bg-hover transition" title="调用已挂载工具">
+                <button type="button" id="toolQuickBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-bg-hover transition" title="查看已挂载工具">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
                 </button>
                 <button type="button" id="clearChatBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition ml-1" title="清空当前对话">
@@ -311,7 +321,7 @@
 
       <!-- 视图 B：工作流编排 -->
       <section id="view-workflow" class="hidden flex-1 flex-col min-h-0">
-        <div class="px-5 py-3 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3 bg-bg-surface/30">
+        <div class="px-4 sm:px-5 py-3 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3 bg-bg-surface/30">
           <div>
             <h2 class="text-sm font-semibold text-white">自动化多智能体编排画布</h2>
             <p class="text-xs text-zinc-500 mt-0.5">可视化调度管道：点击运行即可观察节点顺序执行与实时耗时</p>
@@ -325,14 +335,12 @@
           </div>
         </div>
 
-        <div class="flex-1 overflow-auto canvas-grid p-6 flex flex-col items-center justify-center min-h-0">
+        <div class="flex-1 overflow-auto canvas-grid p-4 sm:p-6 flex flex-col items-center justify-center min-h-0">
           <!-- 节点流水线 -->
-          <div id="workflowCanvas" class="w-full max-w-5xl flex flex-col md:flex-row items-center justify-center gap-3 md:gap-0">
-            <!-- 动态渲染节点 -->
-          </div>
+          <div id="workflowCanvas" class="w-full max-w-5xl flex flex-col md:flex-row items-center justify-center gap-3 md:gap-0"></div>
 
           <!-- 执行终端输出 -->
-          <div class="w-full max-w-4xl mt-8 rounded-xl bg-bg-surface border border-border-subtle overflow-hidden">
+          <div class="w-full max-w-4xl mt-6 sm:mt-8 rounded-xl bg-bg-surface border border-border-subtle overflow-hidden">
             <div class="px-4 py-2 border-b border-border-subtle flex items-center justify-between bg-bg-elevated/60">
               <span class="text-xs font-mono text-zinc-400">PIPELINE_EXECUTION_TRACE</span>
               <span id="workflowOverallStatus" class="text-[11px] font-mono text-zinc-500">IDLE</span>
@@ -346,10 +354,10 @@
 
       <!-- 视图 C：运行日志 -->
       <section id="view-logs" class="hidden flex-1 flex-col min-h-0">
-        <div class="px-5 py-3 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3 bg-bg-surface/30">
+        <div class="px-4 sm:px-5 py-3 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3 bg-bg-surface/30">
           <div>
             <h2 class="text-sm font-semibold text-white">智能体调用与审计日志</h2>
-            <p class="text-xs text-zinc-500 mt-0.5">实时记录对话调度、工具调用与工作流节点执行状态</p>
+            <p class="text-xs text-zinc-500 mt-0.5">实时记录对话调度、BYOK API 请求、工具调用与工作流执行状态</p>
           </div>
           <div class="flex items-center gap-1.5" id="logStatusFilters">
             <button data-status="all" class="log-filter active px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 cursor-pointer">全部</button>
@@ -359,7 +367,7 @@
           </div>
         </div>
 
-        <div class="flex-1 overflow-auto p-4 sm:p-5">
+        <div class="flex-1 overflow-auto p-3 sm:p-5">
           <div class="rounded-xl border border-border-subtle bg-bg-surface overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -372,9 +380,7 @@
                     <th class="px-4 py-3">状态</th>
                   </tr>
                 </thead>
-                <tbody id="logsTableBody" class="divide-y divide-border-subtle text-xs">
-                  <!-- 动态渲染 -->
-                </tbody>
+                <tbody id="logsTableBody" class="divide-y divide-border-subtle text-xs"></tbody>
               </table>
             </div>
           </div>
@@ -392,15 +398,11 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
-        <!-- 当前智能体信息 -->
-        <div id="rightAgentSummary" class="p-3 rounded-xl bg-bg-base border border-border-subtle">
-          <!-- 动态渲染 -->
-        </div>
+        <div id="rightAgentSummary" class="p-3 rounded-xl bg-bg-base border border-border-subtle"></div>
 
         <!-- 能力参数滑块 -->
         <div class="space-y-4">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">推理参数配置</div>
-
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="text-zinc-300">创造性 (Temperature)</span>
@@ -426,27 +428,23 @@
         <!-- 已挂载外部工具开关 -->
         <div class="space-y-2.5 pt-2 border-t border-border-subtle">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">已挂载外部工具</div>
-          <div id="toolsToggleList" class="space-y-2">
-            <!-- 动态渲染 -->
-          </div>
+          <div id="toolsToggleList" class="space-y-2"></div>
         </div>
 
         <!-- API 接入配置预览 -->
         <div class="space-y-2.5 pt-2 border-t border-border-subtle">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">API 接入配置</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">当前 API 接入预览</span>
             <button id="copyApiBtn" class="text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer">复制 Endpoint</button>
           </div>
           <div class="rounded-xl bg-bg-base border border-border-subtle p-3 space-y-2 font-mono text-[11px]">
             <div>
               <div class="text-zinc-500 text-[10px] mb-0.5">ENDPOINT</div>
-              <div id="apiEndpointPreview" class="text-zinc-200 break-all select-all">https://api.nexus-hub.ai/v1/agents/orchestrator</div>
+              <div id="apiEndpointPreview" class="text-zinc-200 break-all select-all"></div>
             </div>
             <div>
-              <div class="text-zinc-500 text-[10px] mb-0.5">API KEY</div>
-              <div class="text-zinc-400 flex items-center justify-between">
-                <span id="apiKeyPreview">nx-live-••••••••••••8f2a</span>
-              </div>
+              <div class="text-zinc-500 text-[10px] mb-0.5">API KEY (本地状态)</div>
+              <div id="apiKeyPreview" class="text-zinc-400 break-all"></div>
             </div>
           </div>
         </div>
@@ -454,7 +452,57 @@
     </aside>
   </div>
 
-  <!-- 5. 「接入新智能体」弹窗表单 -->
+  <!-- 5. 「BYOK API 设置」弹窗 -->
+  <div id="apiSettingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-bg-surface border border-border-default shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-white">BYOK API 设置（自带密钥）</h3>
+          <p class="text-xs text-zinc-500 mt-0.5">Key 仅存储在当前浏览器 localStorage，未填 Key 自动走本地演示回复</p>
+        </div>
+        <button id="closeApiModalBtn" class="p-1.5 rounded-lg hover:bg-bg-hover text-zinc-400 hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="apiSettingsForm" class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1.5">模型服务商</label>
+            <select id="byokProvider" class="w-full px-3 py-2 rounded-lg bg-bg-base border border-border-default focus:border-indigo-500 text-xs text-white focus:outline-none">
+              <option value="gemini">Google Gemini</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="openai">OpenAI / 兼容接口</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1.5">模型名称</label>
+            <input type="text" id="byokModel" placeholder="例如 gemini-2.5-flash" class="w-full px-3 py-2 rounded-lg bg-bg-base border border-border-default focus:border-indigo-500 text-xs text-white placeholder-zinc-600 focus:outline-none font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">自定义 Base URL（可选，支持中转或私有兼容接口）</label>
+          <input type="text" id="byokBaseUrl" placeholder="留空使用官方默认地址" class="w-full px-3 py-2 rounded-lg bg-bg-base border border-border-default focus:border-indigo-500 text-xs text-white placeholder-zinc-600 focus:outline-none font-mono" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">API Key</label>
+          <input type="password" id="byokApiKey" placeholder="粘贴你的 API Key（仅存本机）" class="w-full px-3 py-2 rounded-lg bg-bg-base border border-border-default focus:border-indigo-500 text-xs text-white placeholder-zinc-600 focus:outline-none font-mono" />
+        </div>
+
+        <div class="pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+          <button type="button" id="clearApiKeyBtn" class="px-3 py-2 rounded-lg bg-bg-elevated hover:bg-rose-500/15 border border-border-default hover:border-rose-500/40 text-xs text-zinc-300 hover:text-rose-300 transition cursor-pointer">清除 Key（回演示）</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelApiModalBtn" class="px-3.5 py-2 rounded-lg bg-bg-elevated hover:bg-bg-hover border border-border-default text-xs text-zinc-300 transition cursor-pointer">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition cursor-pointer">保存配置</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. 「接入新智能体」弹窗表单 -->
   <div id="addAgentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
     <div class="w-full max-w-lg rounded-2xl bg-bg-surface border border-border-default shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
@@ -492,7 +540,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-medium text-zinc-300 mb-1.5">API Endpoint</label>
+            <label class="block text-xs font-medium text-zinc-300 mb-1.5">API Endpoint（展示用）</label>
             <input type="text" name="endpoint" placeholder="https://api.example.com/v1/chat" class="w-full px-3 py-2 rounded-lg bg-bg-base border border-border-default focus:border-indigo-500 text-xs text-white placeholder-zinc-600 focus:outline-none font-mono" />
           </div>
           <div>
@@ -531,17 +579,15 @@
     </div>
   </div>
 
-  <!-- 全局搜索/快捷指令弹窗 (⌘K) -->
+  <!-- 7. 全局搜索/快捷指令弹窗 (⌘K) -->
   <div id="cmdPaletteModal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-[12vh] p-4 bg-black/70 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-bg-surface border border-border-default shadow-2xl overflow-hidden">
       <div class="flex items-center gap-2.5 px-4 py-3 border-b border-border-subtle">
         <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-        <input id="cmdSearchInput" type="text" placeholder="搜索智能体或跳转视图..." class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+        <input id="cmdSearchInput" type="text" placeholder="搜索智能体、API 设置或导出操作..." class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
         <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">ESC</kbd>
       </div>
-      <div id="cmdResults" class="max-h-72 overflow-y-auto p-2 space-y-1">
-        <!-- 动态渲染 -->
-      </div>
+      <div id="cmdResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
     </div>
   </div>
 
@@ -555,8 +601,15 @@
 
   <script>
     // ==============================
-    // 1. 初始数据与状态定义
+    // 1. 常量、默认数据与 localStorage 持久化层
     // ==============================
+    const STORAGE_KEYS = {
+      agents: 'nexus_agents_v2',
+      conversations: 'nexus_conversations_v2',
+      logs: 'nexus_logs_v2',
+      byok: 'nexus_byok_config_v2'
+    };
+
     const CATEGORIES = ['全部', '对话助手', '代码开发', '数据分析', '创意设计', '自动化工作流'];
 
     const TOOL_DEFS = [
@@ -565,6 +618,87 @@
       { id: 'kb_retrieval', name: '知识库检索', desc: 'RAG 向量检索私有文档' },
       { id: 'api_call', name: 'API 调用', desc: '触发外部 Webhook 与 REST 接口' }
     ];
+
+    const PROVIDER_DEFAULTS = {
+      gemini: { model: 'gemini-2.5-flash', baseUrl: '' },
+      deepseek: { model: 'deepseek-chat', baseUrl: 'https://api.deepseek.com' },
+      openai: { model: 'gpt-4o-mini', baseUrl: 'https://api.openai.com/v1' }
+    };
+
+    const DEFAULT_AGENTS = [
+      {
+        id: 'orchestrator', name: '通用总控助手', category: '对话助手', status: 'online', statusText: '在线', icon: '🧭',
+        color: 'from-indigo-500 to-violet-600', tags: ['任务拆解', '多机调度'],
+        desc: '擅长理解复杂目标，自动拆解子任务并调度专业智能体协同完成。',
+        systemPrompt: '你是 Nexus AI Hub 的通用总控助手，负责分析用户意图、规划执行步骤，并协调各专业智能体高效交付。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/orchestrator', apiKey: 'nx-live-••••••••••••8f2a',
+        temperature: 0.65, maxTokens: 2048,
+        tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: true },
+        prompts: ['拆解一个 SaaS 产品从 0 到 1 的上线清单', '帮我规划本周的研发冲刺任务']
+      },
+      {
+        id: 'coder', name: '全栈代码工程师', category: '代码开发', status: 'online', statusText: '在线', icon: '⚡',
+        color: 'from-emerald-500 to-teal-600', tags: ['TypeScript', 'Python', '架构'],
+        desc: '精通前后端架构设计、代码重构、性能调优与自动化测试脚本编写。',
+        systemPrompt: '你是一名资深全栈工程师，输出清晰、可直接运行且符合最佳实践的代码。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/coder', apiKey: 'nx-live-••••••••••••3c91',
+        temperature: 0.3, maxTokens: 4096,
+        tools: { web_search: true, code_exec: true, kb_retrieval: true, api_call: false },
+        prompts: ['写一个带重试机制的 TypeScript 请求封装', '优化 React 大列表渲染性能']
+      },
+      {
+        id: 'analyst', name: '商业数据分析师', category: '数据分析', status: 'idle', statusText: '空闲', icon: '📊',
+        color: 'from-sky-500 to-blue-600', tags: ['SQL', '指标体系', '归因'],
+        desc: '专注业务指标建模、漏斗转化分析、异常归因与可视化看板建议。',
+        systemPrompt: '你是一名数据科学家与商业分析师，用结构化表格和量化结论回答问题。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/analyst', apiKey: 'nx-live-••••••••••••7b44',
+        temperature: 0.4, maxTokens: 2048,
+        tools: { web_search: false, code_exec: true, kb_retrieval: true, api_call: true },
+        prompts: ['设计一套用户留存与付费转化核心指标', '对比 A/B 测试结果的显著性']
+      },
+      {
+        id: 'creative', name: '文案与创意总监', category: '创意设计', status: 'online', statusText: '在线', icon: '✨',
+        color: 'from-fuchsia-500 to-pink-600', tags: ['品牌文案', '营销策划'],
+        desc: '擅长提炼产品核心卖点，产出高转化发布文案、品牌叙事与创意脚本。',
+        systemPrompt: '你是富有洞察力的创意总监，语言简洁有力、兼具高级感与传播力。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/creative', apiKey: 'nx-live-••••••••••••9e10',
+        temperature: 0.9, maxTokens: 2048,
+        tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: false },
+        prompts: ['为新发布的多智能体平台写 3 条 Slogan', '策划一份产品发布会预热海报文案']
+      },
+      {
+        id: 'automation', name: '自动化脚本管家', category: '自动化工作流', status: 'running', statusText: '运行中', icon: '🔄',
+        color: 'from-amber-500 to-orange-600', tags: ['Webhook', 'RPA', '定时任务'],
+        desc: '负责跨应用数据同步、Webhook 编排、异常告警与批处理脚本维护。',
+        systemPrompt: '你是自动化工作流专家，专注于设计稳定、低延迟的自动化流水线。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/automation', apiKey: 'nx-live-••••••••••••5d02',
+        temperature: 0.35, maxTokens: 2048,
+        tools: { web_search: false, code_exec: true, kb_retrieval: false, api_call: true },
+        prompts: ['设计一个工单超时自动升级通知流程', '生成每日数据库备份检查脚本']
+      },
+      {
+        id: 'security', name: '安全审计顾问', category: '代码开发', status: 'idle', statusText: '空闲', icon: '🛡️',
+        color: 'from-rose-500 to-red-600', tags: ['权限审计', '合规'],
+        desc: '专注于 API 鉴权评估、代码漏洞扫描建议与数据隐私合规检查。',
+        systemPrompt: '你是资深应用安全顾问，严谨指出潜在风险并给出可落地的修复建议。',
+        endpoint: 'https://api.nexus-hub.ai/v1/agents/security', apiKey: 'nx-live-••••••••••••1a77',
+        temperature: 0.25, maxTokens: 2048,
+        tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: false },
+        prompts: ['审查一段 JWT 鉴权逻辑的安全隐患', '列出 API 网关防刷限流最佳实践']
+      }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
 
     const state = {
       activeCategory: '全部',
@@ -575,133 +709,16 @@
       logFilter: 'all',
       isStreaming: false,
       workflowRunning: false,
-      rightSidebarOpen: window.innerWidth >= 1280,
-      agents: [
-        {
-          id: 'orchestrator',
-          name: '通用总控助手',
-          category: '对话助手',
-          status: 'online',
-          statusText: '在线',
-          icon: '🧭',
-          color: 'from-indigo-500 to-violet-600',
-          tags: ['任务拆解', '多机调度'],
-          desc: '擅长理解复杂目标，自动拆解子任务并调度专业智能体协同完成。',
-          systemPrompt: '你是 Nexus AI Hub 的通用总控助手，负责分析用户意图、规划执行步骤，并协调各专业智能体高效交付。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/orchestrator',
-          apiKey: 'nx-live-••••••••••••8f2a',
-          temperature: 0.65,
-          maxTokens: 2048,
-          tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: true },
-          prompts: ['拆解一个 SaaS 产品从 0 到 1 的上线清单', '帮我规划本周的研发冲刺任务']
-        },
-        {
-          id: 'coder',
-          name: '全栈代码工程师',
-          category: '代码开发',
-          status: 'online',
-          statusText: '在线',
-          icon: '⚡',
-          color: 'from-emerald-500 to-teal-600',
-          tags: ['TypeScript', 'Python', '架构'],
-          desc: '精通前后端架构设计、代码重构、性能调优与自动化测试脚本编写。',
-          systemPrompt: '你是一名资深全栈工程师，输出清晰、可直接运行且符合最佳实践的代码。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/coder',
-          apiKey: 'nx-live-••••••••••••3c91',
-          temperature: 0.3,
-          maxTokens: 4096,
-          tools: { web_search: true, code_exec: true, kb_retrieval: true, api_call: false },
-          prompts: ['写一个带重试机制的 TypeScript 请求封装', '优化 React 大列表渲染性能']
-        },
-        {
-          id: 'analyst',
-          name: '商业数据分析师',
-          category: '数据分析',
-          status: 'idle',
-          statusText: '空闲',
-          icon: '📊',
-          color: 'from-sky-500 to-blue-600',
-          tags: ['SQL', '指标体系', '归因'],
-          desc: '专注业务指标建模、漏斗转化分析、异常归因与可视化看板建议。',
-          systemPrompt: '你是一名数据科学家与商业分析师，用结构化表格和量化结论回答问题。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/analyst',
-          apiKey: 'nx-live-••••••••••••7b44',
-          temperature: 0.4,
-          maxTokens: 2048,
-          tools: { web_search: false, code_exec: true, kb_retrieval: true, api_call: true },
-          prompts: ['设计一套用户留存与付费转化核心指标', '对比 A/B 测试结果的显著性']
-        },
-        {
-          id: 'creative',
-          name: '文案与创意总监',
-          category: '创意设计',
-          status: 'online',
-          statusText: '在线',
-          icon: '✨',
-          color: 'from-fuchsia-500 to-pink-600',
-          tags: ['品牌文案', '营销策划'],
-          desc: '擅长提炼产品核心卖点，产出高转化发布文案、品牌叙事与创意脚本。',
-          systemPrompt: '你是富有洞察力的创意总监，语言简洁有力、兼具高级感与传播力。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/creative',
-          apiKey: 'nx-live-••••••••••••9e10',
-          temperature: 0.9,
-          maxTokens: 2048,
-          tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: false },
-          prompts: ['为新发布的多智能体平台写 3 条 Slogan', '策划一份产品发布会预热海报文案']
-        },
-        {
-          id: 'automation',
-          name: '自动化脚本管家',
-          category: '自动化工作流',
-          status: 'running',
-          statusText: '运行中',
-          icon: '🔄',
-          color: 'from-amber-500 to-orange-600',
-          tags: ['Webhook', 'RPA', '定时任务'],
-          desc: '负责跨应用数据同步、Webhook 编排、异常告警与批处理脚本维护。',
-          systemPrompt: '你是自动化工作流专家，专注于设计稳定、低延迟的自动化流水线。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/automation',
-          apiKey: 'nx-live-••••••••••••5d02',
-          temperature: 0.35,
-          maxTokens: 2048,
-          tools: { web_search: false, code_exec: true, kb_retrieval: false, api_call: true },
-          prompts: ['设计一个工单超时自动升级通知流程', '生成每日数据库备份检查脚本']
-        },
-        {
-          id: 'security',
-          name: '安全审计顾问',
-          category: '代码开发',
-          status: 'idle',
-          statusText: '空闲',
-          icon: '🛡️',
-          color: 'from-rose-500 to-red-600',
-          tags: ['权限审计', '合规'],
-          desc: '专注于 API 鉴权评估、代码漏洞扫描建议与数据隐私合规检查。',
-          systemPrompt: '你是资深应用安全顾问，严谨指出潜在风险并给出可落地的修复建议。',
-          endpoint: 'https://api.nexus-hub.ai/v1/agents/security',
-          apiKey: 'nx-live-••••••••••••1a77',
-          temperature: 0.25,
-          maxTokens: 2048,
-          tools: { web_search: true, code_exec: false, kb_retrieval: true, api_call: false },
-          prompts: ['审查一段 JWT 鉴权逻辑的安全隐患', '列出 API 网关防刷限流最佳实践']
-        }
-      ],
-      conversations: {
-        orchestrator: [],
-        coder: [],
-        analyst: [],
-        creative: [],
-        automation: [],
-        security: [],
-        __collab__: []
-      },
-      logs: [
+      byok: loadJSON(STORAGE_KEYS.byok, { provider: 'gemini', model: 'gemini-2.5-flash', baseUrl: '', apiKey: '' }),
+      agents: loadJSON(STORAGE_KEYS.agents, DEFAULT_AGENTS),
+      conversations: loadJSON(STORAGE_KEYS.conversations, { __collab__: [] }),
+      logs: loadJSON(STORAGE_KEYS.logs, [
         { time: '16:54:12', agent: '通用总控助手', action: '任务意图拆解 (3 个子任务)', latency: '342ms', status: 'success' },
         { time: '16:54:15', agent: '全栈代码工程师', action: '调用 code_exec 验证 TS 类型', latency: '618ms', status: 'success' },
         { time: '16:55:02', agent: '自动化脚本管家', action: '执行定时 Webhook 同步流', latency: '—', status: 'running' },
         { time: '16:51:40', agent: '商业数据分析师', action: '知识库检索: Q4 留存报告.pdf', latency: '485ms', status: 'success' },
         { time: '16:48:09', agent: '安全审计顾问', action: '调用外部 API 规则校验超时', latency: '3012ms', status: 'error' }
-      ],
+      ]),
       workflowNodes: [
         { id: 'n1', title: '触发器', subtitle: 'Webhook / 用户消息', icon: '⚡', status: 'idle', latency: '—', detail: '接收外部请求并提取上下文元数据' },
         { id: 'n2', title: '意图识别智能体', subtitle: '通用总控助手', icon: '🧭', status: 'idle', latency: '—', detail: '解析任务类型、优先级与所需工具' },
@@ -710,17 +727,25 @@
       ]
     };
 
+    if (!state.agents.some(a => a.id === state.activeAgentId) && state.agents.length) {
+      state.activeAgentId = state.agents[0].id;
+    }
+
+    function persistAll() {
+      saveJSON(STORAGE_KEYS.agents, state.agents);
+      saveJSON(STORAGE_KEYS.conversations, state.conversations);
+      saveJSON(STORAGE_KEYS.logs, state.logs);
+    }
+
     // ==============================
-    // 2. 工具函数
+    // 2. 通用工具函数
     // ==============================
     function showToast(msg) {
       const el = document.getElementById('toast');
       document.getElementById('toastText').textContent = msg;
       el.classList.remove('opacity-0', 'translate-y-2');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
-      }, 2200);
+      el._timer = setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); }, 2200);
     }
 
     function getActiveAgent() {
@@ -728,41 +753,61 @@
     }
 
     function nowTimeStr() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 8);
+      return new Date().toTimeString().slice(0, 8);
     }
 
     function addLog(agent, action, latency, status) {
       state.logs.unshift({ time: nowTimeStr(), agent, action, latency, status });
-      if (state.logs.length > 40) state.logs.pop();
+      if (state.logs.length > 60) state.logs.pop();
+      saveJSON(STORAGE_KEYS.logs, state.logs);
       renderLogs();
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function getResolvedEndpoint() {
+      const { provider, model, baseUrl } = state.byok;
+      if (provider === 'gemini') {
+        const m = model || 'gemini-2.5-flash';
+        const base = (baseUrl || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
+        return `${base}/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+      }
+      const fallback = provider === 'deepseek' ? 'https://api.deepseek.com' : 'https://api.openai.com/v1';
+      const base = (baseUrl || fallback).replace(/\/+$/, '');
+      return base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+    }
+
+    function updateApiStatusBadge() {
+      const hasKey = Boolean(state.byok.apiKey && state.byok.apiKey.trim());
+      const dot = document.getElementById('apiStatusDot');
+      const text = document.getElementById('apiStatusText');
+      if (hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        text.textContent = `${state.byok.provider.toUpperCase()} 已连接`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        text.textContent = '演示模式';
+      }
     }
 
     // 轻量 Markdown + 代码块渲染器
     function renderMarkdown(text) {
       const codeBlocks = [];
-      let safe = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+      let safe = String(text).replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         codeBlocks.push({ lang: lang || 'text', code: escapeHtml(code.trim()) });
         return `__CODE_BLOCK_${idx}__`;
       });
 
       safe = escapeHtml(safe);
-      // 标题
       safe = safe.replace(/^#### (.*$)/gm, '<h4>$1</h4>');
       safe = safe.replace(/^### (.*$)/gm, '<h4>$1</h4>');
-      // 粗体
       safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      // 行内代码
       safe = safe.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-      // 简单列表
       safe = safe.replace(/^- (.*$)/gm, '<li>$1</li>');
       safe = safe.replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`);
-      // 段落
       safe = safe.split(/\n{2,}/).map(block => {
         if (block.startsWith('<h4') || block.startsWith('<ul') || block.startsWith('__CODE_BLOCK_')) {
           return block;
@@ -770,7 +815,6 @@
         return `<p>${block.replace(/\n/g, '<br/>')}</p>`;
       }).join('');
 
-      // 还原代码块
       codeBlocks.forEach((b, idx) => {
         safe = safe.replace(`__CODE_BLOCK_${idx}__`, `
           <div class="my-2.5 rounded-xl overflow-hidden border border-border-default bg-[#0d0d10]">
@@ -782,38 +826,67 @@
           </div>
         `);
       });
-
       return safe;
     }
 
     window.copyCodeText = function(btn) {
       const text = btn.getAttribute('data-code')
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
+      navigator.clipboard?.writeText(text).catch(() => {});
       showToast('代码已复制到剪贴板');
     };
 
     // ==============================
-    // 3. 渲染函数
+    // 3. 导出功能（Markdown / JSON）
+    // ==============================
+    function exportCurrentChat(format) {
+      const convKey = state.collabMode ? '__collab__' : state.activeAgentId;
+      const msgs = state.conversations[convKey] || [];
+      if (msgs.length === 0) {
+        showToast('当前对话为空，暂无可导出内容');
+        return;
+      }
+      const title = state.collabMode ? 'multi-agent-collab' : state.activeAgentId;
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      let content = '';
+      let mime = '';
+      let ext = '';
+
+      if (format === 'json') {
+        content = JSON.stringify({ exportedAt: new Date().toISOString(), mode: state.collabMode ? 'collab' : 'single', conversationKey: convKey, messages: msgs }, null, 2);
+        mime = 'application/json;charset=utf-8';
+        ext = 'json';
+      } else {
+        content = `# Nexus AI Hub 对话记录 (${title})\n\n` + msgs.map(m => {
+          if (m.role === 'user') return `## 你 (${m.time || ''})\n\n${m.content}\n`;
+          const a = state.agents.find(x => x.id === m.agentId);
+          return `## ${a ? a.name : '智能体'}${m.stepLabel ? ' · ' + m.stepLabel : ''} (${m.time || ''})\n\n${m.content}\n`;
+        }).join('\n---\n\n');
+        mime = 'text/markdown;charset=utf-8';
+        ext = 'md';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nexus-${title}-${stamp}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 ${ext.toUpperCase()} 文件`);
+    }
+
+    // ==============================
+    // 4. 渲染函数
     // ==============================
     function renderCategories() {
       const container = document.getElementById('categoryFilters');
       container.innerHTML = CATEGORIES.map(cat => {
         const active = state.activeCategory === cat;
-        return `
-          <button data-cat="${cat}" class="px-2 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
-            active
-              ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/35'
-              : 'bg-bg-base text-zinc-400 border border-transparent hover:text-zinc-200 hover:bg-bg-hover'
-          }">${cat}</button>
-        `;
+        return `<button data-cat="${cat}" class="px-2 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
+          active ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/35' : 'bg-bg-base text-zinc-400 border border-transparent hover:text-zinc-200 hover:bg-bg-hover'
+        }">${cat}</button>`;
       }).join('');
-
       container.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeCategory = btn.dataset.cat;
@@ -831,10 +904,7 @@
 
     function renderAgentList() {
       const container = document.getElementById('agentList');
-      const filtered = state.activeCategory === '全部'
-        ? state.agents
-        : state.agents.filter(a => a.category === state.activeCategory);
-
+      const filtered = state.activeCategory === '全部' ? state.agents : state.agents.filter(a => a.category === state.activeCategory);
       document.getElementById('topAgentCount').textContent = state.agents.length;
       const onlineCount = state.agents.filter(a => a.status === 'online' || a.status === 'running').length;
       document.getElementById('sidebarStats').textContent = `共 ${state.agents.length} 个智能体 · ${onlineCount} 个活跃`;
@@ -849,22 +919,15 @@
         const isChecked = state.collabSelectedIds.includes(agent.id);
         return `
           <div data-id="${agent.id}" class="agent-card group p-2.5 rounded-xl border transition cursor-pointer ${
-            isActive
-              ? 'bg-indigo-500/10 border-indigo-500/40'
-              : (state.collabMode && isChecked
-                ? 'bg-bg-elevated border-indigo-500/30'
-                : 'bg-transparent border-transparent hover:bg-bg-hover hover:border-border-subtle')
+            isActive ? 'bg-indigo-500/10 border-indigo-500/40'
+              : (state.collabMode && isChecked ? 'bg-bg-elevated border-indigo-500/30' : 'bg-transparent border-transparent hover:bg-bg-hover hover:border-border-subtle')
           }">
             <div class="flex items-start gap-2.5">
-              ${state.collabMode ? `
-                <input type="checkbox" class="collab-check mt-1.5 accent-indigo-500 rounded cursor-pointer" data-id="${agent.id}" ${isChecked ? 'checked' : ''} />
-              ` : ''}
-              <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${agent.color} flex items-center justify-center text-sm shrink-0 shadow-sm">
-                ${agent.icon}
-              </div>
+              ${state.collabMode ? `<input type="checkbox" class="collab-check mt-1.5 accent-indigo-500 rounded cursor-pointer" data-id="${agent.id}" ${isChecked ? 'checked' : ''} />` : ''}
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${agent.color} flex items-center justify-center text-sm shrink-0 shadow-sm">${agent.icon}</div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="text-xs font-medium text-zinc-100 truncate">${agent.name}</span>
+                  <span class="text-xs font-medium text-zinc-100 truncate">${escapeHtml(agent.name)}</span>
                   <div class="flex items-center gap-1 shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full ${getStatusDot(agent.status)}" title="${agent.statusText}"></span>
                     ${state.agents.length > 1 ? `
@@ -876,7 +939,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                   <span class="text-[10px] text-zinc-500">${agent.category}</span>
-                  ${agent.tags.slice(0, 2).map(t => `<span class="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-zinc-400 border border-border-subtle">${t}</span>`).join('')}
+                  ${agent.tags.slice(0, 2).map(t => `<span class="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-zinc-400 border border-border-subtle">${escapeHtml(t)}</span>`).join('')}
                 </div>
               </div>
             </div>
@@ -889,19 +952,13 @@
           if (e.target.closest('.delete-agent-btn')) return;
           const id = card.dataset.id;
           if (state.collabMode) {
-            if (e.target.classList.contains('collab-check')) {
-              toggleCollabAgent(id);
-            } else {
-              toggleCollabAgent(id);
-            }
+            toggleCollabAgent(id);
           } else {
             state.activeAgentId = id;
             renderAgentList();
             renderChat();
             renderRightPanel();
-            if (window.innerWidth < 1024) {
-              document.getElementById('leftSidebar').classList.add('-translate-x-full');
-            }
+            closeMobileSidebars();
           }
         });
       });
@@ -912,9 +969,8 @@
           const id = btn.dataset.del;
           state.agents = state.agents.filter(a => a.id !== id);
           state.collabSelectedIds = state.collabSelectedIds.filter(cid => cid !== id);
-          if (state.activeAgentId === id && state.agents.length > 0) {
-            state.activeAgentId = state.agents[0].id;
-          }
+          if (state.activeAgentId === id && state.agents.length > 0) state.activeAgentId = state.agents[0].id;
+          persistAll();
           renderAgentList();
           renderChat();
           renderRightPanel();
@@ -942,7 +998,6 @@
       const hint = document.getElementById('collabHint');
       const badge = document.getElementById('activeModeBadge');
       const inputTag = document.getElementById('inputModeTag');
-
       if (state.collabMode) {
         hint.textContent = `已协同 ${state.collabSelectedIds.length} 个智能体`;
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span><span>多智能体协同 · ${state.collabSelectedIds.length} 位在线</span>`;
@@ -950,7 +1005,7 @@
       } else {
         const a = getActiveAgent();
         hint.textContent = '单智能体独立响应';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${getStatusDot(a.status)}"></span><span>当前激活：${a.name}</span>`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${getStatusDot(a.status)}"></span><span>当前激活：${escapeHtml(a.name)}</span>`;
         inputTag.textContent = `${a.name} · Temp ${a.temperature}`;
       }
     }
@@ -980,9 +1035,7 @@
                   '策划一次 AI 产品版本发布并输出接口对接示例',
                   '分析用户次日留存下降原因并制定自动化召回流程',
                   '评估新功能上线前的代码架构与安全审计要点'
-                ].map(p => `
-                  <button type="button" class="quick-prompt p-3 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-subtle hover:border-indigo-500/40 text-xs text-zinc-300 leading-relaxed transition text-left cursor-pointer">${p}</button>
-                `).join('')}
+                ].map(p => `<button type="button" class="quick-prompt p-3 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-subtle hover:border-indigo-500/40 text-xs text-zinc-300 leading-relaxed transition text-left cursor-pointer">${p}</button>`).join('')}
               </div>
             </div>
           `;
@@ -992,16 +1045,14 @@
             <div class="max-w-2xl mx-auto pt-6 sm:pt-10 text-center space-y-5">
               <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br ${a.color} flex items-center justify-center text-2xl shadow-lg">${a.icon}</div>
               <div>
-                <h2 class="text-lg font-semibold text-white">${a.name}</h2>
-                <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-md mx-auto leading-relaxed">${a.desc}</p>
+                <h2 class="text-lg font-semibold text-white">${escapeHtml(a.name)}</h2>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-md mx-auto leading-relaxed">${escapeHtml(a.desc)}</p>
               </div>
               <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                ${a.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400 border border-border-subtle">${t}</span>`).join('')}
+                ${a.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400 border border-border-subtle">${escapeHtml(t)}</span>`).join('')}
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left pt-2">
-                ${(a.prompts || ['帮我总结当前项目的核心优化方向', '给出一个可落地的执行计划']).map(p => `
-                  <button type="button" class="quick-prompt p-3 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-subtle hover:border-indigo-500/40 text-xs text-zinc-300 leading-relaxed transition text-left cursor-pointer">${p}</button>
-                `).join('')}
+                ${(a.prompts || ['帮我总结当前项目的核心优化方向', '给出一个可落地的执行计划']).map(p => `<button type="button" class="quick-prompt p-3 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-subtle hover:border-indigo-500/40 text-xs text-zinc-300 leading-relaxed transition text-left cursor-pointer">${escapeHtml(p)}</button>`).join('')}
               </div>
             </div>
           `;
@@ -1020,7 +1071,7 @@
         if (m.role === 'user') {
           return `
             <div class="flex justify-end">
-              <div class="max-w-[82%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600 text-white text-sm leading-relaxed shadow-sm">
+              <div class="max-w-[85%] sm:max-w-[70%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600 text-white text-sm leading-relaxed shadow-sm break-words">
                 ${escapeHtml(m.content).replace(/\n/g, '<br/>')}
               </div>
             </div>
@@ -1028,17 +1079,16 @@
         }
         const a = state.agents.find(x => x.id === m.agentId) || getActiveAgent();
         return `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${a.color} flex items-center justify-center text-sm shrink-0 mt-0.5 shadow-sm">
-              ${a.icon}
-            </div>
+          <div class="flex items-start gap-2.5 sm:gap-3">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${a.color} flex items-center justify-center text-sm shrink-0 mt-0.5 shadow-sm">${a.icon}</div>
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-medium text-zinc-200">${a.name}</span>
-                ${m.stepLabel ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${m.stepLabel}</span>` : ''}
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="text-xs font-medium text-zinc-200">${escapeHtml(a.name)}</span>
+                ${m.stepLabel ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${escapeHtml(m.stepLabel)}</span>` : ''}
+                ${m.source ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-border-subtle">${escapeHtml(m.source)}</span>` : ''}
                 <span class="text-[10px] text-zinc-600 font-mono">${m.time || ''}</span>
               </div>
-              <div class="md-content text-sm text-zinc-300 bg-bg-surface border border-border-subtle rounded-2xl rounded-tl-sm px-4 py-3 ${m.streaming ? 'streaming-cursor' : ''}">
+              <div class="md-content text-sm text-zinc-300 bg-bg-surface border border-border-subtle rounded-2xl rounded-tl-sm px-3.5 sm:px-4 py-3 break-words ${m.streaming ? 'streaming-cursor' : ''}">
                 ${renderMarkdown(m.content)}
               </div>
             </div>
@@ -1051,11 +1101,12 @@
 
     function renderRightPanel() {
       const a = getActiveAgent();
+      const hasKey = Boolean(state.byok.apiKey && state.byok.apiKey.trim());
       document.getElementById('rightAgentSummary').innerHTML = `
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${a.color} flex items-center justify-center text-base shrink-0">${a.icon}</div>
           <div class="min-w-0">
-            <div class="text-xs font-semibold text-white truncate">${a.name}</div>
+            <div class="text-xs font-semibold text-white truncate">${escapeHtml(a.name)}</div>
             <div class="text-[11px] text-zinc-500 truncate">${a.category} · ${a.statusText}</div>
           </div>
         </div>
@@ -1065,8 +1116,10 @@
       document.getElementById('tempValue').textContent = Number(a.temperature).toFixed(2);
       document.getElementById('tokenSlider').value = a.maxTokens;
       document.getElementById('tokenValue').textContent = a.maxTokens;
-      document.getElementById('apiEndpointPreview').textContent = a.endpoint;
-      document.getElementById('apiKeyPreview').textContent = a.apiKey;
+      document.getElementById('apiEndpointPreview').textContent = hasKey ? getResolvedEndpoint() : a.endpoint;
+      document.getElementById('apiKeyPreview').textContent = hasKey
+        ? `${state.byok.provider.toUpperCase()} · ${state.byok.model} (已保存于 localStorage)`
+        : '未填写 Key（当前自动走本地演示回复）';
 
       const toolsList = document.getElementById('toolsToggleList');
       toolsList.innerHTML = TOOL_DEFS.map(t => {
@@ -1089,6 +1142,7 @@
         sw.addEventListener('change', () => {
           const toolId = sw.dataset.tool;
           a.tools[toolId] = sw.checked;
+          persistAll();
           const tName = TOOL_DEFS.find(x => x.id === toolId).name;
           showToast(`${sw.checked ? '已挂载' : '已关闭'}「${tName}」`);
           addLog(a.name, `${sw.checked ? '挂载' : '卸载'}工具: ${toolId}`, '12ms', 'success');
@@ -1130,10 +1184,7 @@
 
     function renderLogs() {
       const tbody = document.getElementById('logsTableBody');
-      const filtered = state.logFilter === 'all'
-        ? state.logs
-        : state.logs.filter(l => l.status === state.logFilter);
-
+      const filtered = state.logFilter === 'all' ? state.logs : state.logs.filter(l => l.status === state.logFilter);
       tbody.innerHTML = filtered.map(l => {
         const badge = l.status === 'success'
           ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">成功</span>'
@@ -1143,8 +1194,8 @@
         return `
           <tr class="hover:bg-white/[0.02] transition">
             <td class="px-4 py-3 font-mono text-zinc-400 whitespace-nowrap">${l.time}</td>
-            <td class="px-4 py-3 text-zinc-200 font-medium whitespace-nowrap">${l.agent}</td>
-            <td class="px-4 py-3 text-zinc-300">${l.action}</td>
+            <td class="px-4 py-3 text-zinc-200 font-medium whitespace-nowrap">${escapeHtml(l.agent)}</td>
+            <td class="px-4 py-3 text-zinc-300">${escapeHtml(l.action)}</td>
             <td class="px-4 py-3 font-mono text-zinc-400 whitespace-nowrap">${l.latency}</td>
             <td class="px-4 py-3 whitespace-nowrap">${badge}</td>
           </tr>
@@ -1153,28 +1204,74 @@
     }
 
     // ==============================
-    // 4. 核心交互逻辑（模拟流式回复 & 多智能体协同）
+    // 5. BYOK 真实 API 调用与本地演示降级层
     // ==============================
-    function buildSimulatedReply(agent, query, stepIdx = 0) {
+    function buildSimulatedReply(agent, query) {
       if (agent.category === '代码开发') {
-        return `针对 **「${query}」**，我为你整理了可直接落地的实现骨架：\n\n\`\`\`typescript\nexport async function executeTask(input: string) {\n  const start = Date.now();\n  const res = await fetch("${agent.endpoint}", {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({ prompt: input, temperature: ${agent.temperature} })\n  });\n  return { ok: res.ok, latencyMs: Date.now() - start, data: await res.json() };\n}\n\`\`\`\n\n- 已启用参数约束：\`temperature=${agent.temperature}\`、\`maxTokens=${agent.maxTokens}\`\n- 建议在网关层补充超时熔断与幂等重试机制。`;
+        return `针对 **「${query}」**，我为你整理了可直接落地的实现骨架：\n\n\`\`\`typescript\nexport async function executeTask(input: string) {\n  const start = Date.now();\n  const res = await fetch("${agent.endpoint}", {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({ prompt: input, temperature: ${agent.temperature} })\n  });\n  return { ok: res.ok, latencyMs: Date.now() - start, data: await res.json() };\n}\n\`\`\`\n\n- 已启用参数约束：\`temperature=${agent.temperature}\`、\`maxTokens=${agent.maxTokens}\`\n- 提示：点击右上角 **「API 设置」** 填入 Key 即可切换为真实大模型回复。`;
       }
       if (agent.category === '数据分析') {
-        return `已基于 **「${query}」** 拆解核心观测指标：\n\n- **北极星指标**：端到端任务一次性完成率（目标 ≥ 92%）\n- **效率指标**：智能体平均首字响应时间 \`TTFT < 600ms\`\n- **质量指标**：工具调用成功率与人工二次修正率\n\n建议按周对比实验组与对照组，避免样本季节性波动干扰归因。`;
+        return `已基于 **「${query}」** 拆解核心观测指标：\n\n- **北极星指标**：端到端任务一次性完成率（目标 ≥ 92%）\n- **效率指标**：智能体平均首字响应时间 \`TTFT < 600ms\`\n- **质量指标**：工具调用成功率与人工二次修正率\n\n提示：点击右上角 **「API 设置」** 填入 Key 即可切换为真实大模型回复。`;
       }
       if (agent.category === '创意设计') {
         return `围绕 **「${query}」** 提供 3 组不同语气的表达方案：\n\n1. **极客效率风**：「一个入口，调度你的 AI 梦之队。」\n2. **结果导向风**：「从拆解到交付，多智能体协同让复杂任务秒级闭环。」\n3. **品牌愿景风**：「Nexus AI Hub —— 下一代人机协同工作台。」`;
       }
-      return `已收到任务：**「${query}」**。\n\n#### 执行拆解\n- **阶段 1（意图与上下文）**：确认目标边界与输入格式，已检索挂载的知识库。\n- **阶段 2（分工调度）**：建议由专业执行节点并行处理核心逻辑与数据校验。\n- **阶段 3（验收汇总）**：输出结构化结论并同步写入审计日志。\n\n如需进一步细化某一步，请直接指定对应模块。`;
+      return `已收到任务：**「${query}」**。\n\n#### 执行拆解（本地演示）\n- **阶段 1（意图与上下文）**：确认目标边界与输入格式。\n- **阶段 2（分工调度）**：由专业执行节点处理核心逻辑与校验。\n- **阶段 3（验收汇总）**：输出结构化结论并写入审计日志。\n\n点击右上角 **「API 设置」** 填入 Gemini / DeepSeek / OpenAI 的 Key 即可开启真实模型对话。`;
+    }
+
+    async function callRealModel(agent, userPrompt) {
+      const { provider, model, apiKey } = state.byok;
+      const endpoint = getResolvedEndpoint();
+      const sysPrompt = `${agent.systemPrompt || agent.desc}\n当前已启用工具：${Object.entries(agent.tools).filter(([,v]) => v).map(([k]) => k).join(', ') || '无'}。`;
+
+      if (provider === 'gemini') {
+        const url = `${endpoint}?key=${encodeURIComponent(apiKey.trim())}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: Number(agent.temperature),
+              maxOutputTokens: Number(agent.maxTokens)
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+        return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '（模型返回为空）';
+      }
+
+      // OpenAI / DeepSeek / 自定义兼容接口
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: model || PROVIDER_DEFAULTS[provider]?.model || 'gpt-4o-mini',
+          temperature: Number(agent.temperature),
+          max_tokens: Number(agent.maxTokens),
+          messages: [
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+          ]
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+      return data.choices?.[0]?.message?.content || '（模型返回为空）';
     }
 
     async function streamIntoMessage(msgObj, fullText) {
       msgObj.streaming = true;
-      const step = 4;
+      const step = Math.max(4, Math.ceil(fullText.length / 45));
       for (let i = 0; i <= fullText.length; i += step) {
         msgObj.content = fullText.slice(0, i);
         renderChat();
-        await new Promise(r => setTimeout(r, 18));
+        await new Promise(r => setTimeout(r, 16));
       }
       msgObj.content = fullText;
       msgObj.streaming = false;
@@ -1189,34 +1286,48 @@
 
       const convKey = state.collabMode ? '__collab__' : state.activeAgentId;
       if (!state.conversations[convKey]) state.conversations[convKey] = [];
-
       state.conversations[convKey].push({ role: 'user', content: text, time: nowTimeStr() });
       input.value = '';
+      saveJSON(STORAGE_KEYS.conversations, state.conversations);
       renderChat();
 
       state.isStreaming = true;
       document.getElementById('sendBtn').disabled = true;
 
-      if (state.collabMode) {
-        const team = state.agents.filter(a => state.collabSelectedIds.includes(a.id));
-        for (let i = 0; i < team.length; i++) {
-          const agent = team[i];
-          const stepLabel = `协作步骤 ${i + 1}/${team.length}`;
-          const msgObj = { role: 'assistant', agentId: agent.id, stepLabel, content: '', time: nowTimeStr(), streaming: true };
-          state.conversations[convKey].push(msgObj);
-          const reply = buildSimulatedReply(agent, text, i);
-          const t0 = performance.now();
-          await streamIntoMessage(msgObj, reply);
-          addLog(agent.name, `协作响应 (${stepLabel})`, `${Math.round(performance.now() - t0)}ms`, 'success');
-        }
-      } else {
-        const agent = getActiveAgent();
-        const msgObj = { role: 'assistant', agentId: agent.id, content: '', time: nowTimeStr(), streaming: true };
+      const hasKey = Boolean(state.byok.apiKey && state.byok.apiKey.trim());
+      const targets = state.collabMode
+        ? state.agents.filter(a => state.collabSelectedIds.includes(a.id))
+        : [getActiveAgent()];
+
+      let rollingPrompt = text;
+
+      for (let i = 0; i < targets.length; i++) {
+        const agent = targets[i];
+        const stepLabel = state.collabMode ? `协作步骤 ${i + 1}/${targets.length}` : '';
+        const sourceLabel = hasKey ? `${state.byok.provider.toUpperCase()} · ${state.byok.model}` : '本地演示';
+        const msgObj = { role: 'assistant', agentId: agent.id, stepLabel, source: sourceLabel, content: '', time: nowTimeStr(), streaming: true };
         state.conversations[convKey].push(msgObj);
-        const reply = buildSimulatedReply(agent, text);
+        renderChat();
+
         const t0 = performance.now();
-        await streamIntoMessage(msgObj, reply);
-        addLog(agent.name, `对话推理: "${text.slice(0, 18)}${text.length > 18 ? '...' : ''}"`, `${Math.round(performance.now() - t0)}ms`, 'success');
+        try {
+          const reply = hasKey
+            ? await callRealModel(agent, rollingPrompt)
+            : buildSimulatedReply(agent, text);
+          await streamIntoMessage(msgObj, reply);
+          const ms = `${Math.round(performance.now() - t0)}ms`;
+          addLog(agent.name, hasKey ? `BYOK ${state.byok.provider} 推理成功` : `演示回复 (${stepLabel || '单机'})`, ms, 'success');
+          if (state.collabMode) {
+            rollingPrompt = `原始任务：${text}\n上一位（${agent.name}）的输出：\n${reply}\n\n请基于你的专业分工继续补充。`;
+          }
+        } catch (err) {
+          msgObj.streaming = false;
+          msgObj.source = '调用失败';
+          msgObj.content = `**BYOK API 调用失败**：\`${err.message}\`\n\n请检查右上角「API 设置」中的 Key、模型名或 Base URL（若在浏览器直连被 CORS 拦截，可填写支持跨域的中转 Base URL）。`;
+          renderChat();
+          addLog(agent.name, `API 错误: ${err.message.slice(0, 48)}`, `${Math.round(performance.now() - t0)}ms`, 'error');
+        }
+        saveJSON(STORAGE_KEYS.conversations, state.conversations);
       }
 
       state.isStreaming = false;
@@ -1244,7 +1355,7 @@
         outEl.innerHTML += `<div><span class="text-zinc-500">[${nowTimeStr()}]</span> <span class="text-indigo-400">START</span> ${node.title} (${node.subtitle})</div>`;
         outEl.scrollTop = outEl.scrollHeight;
 
-        const dur = 550 + Math.floor(Math.random() * 650);
+        const dur = 500 + Math.floor(Math.random() * 600);
         await new Promise(r => setTimeout(r, dur));
 
         node.status = 'done';
@@ -1262,38 +1373,40 @@
       showToast('工作流测试执行完成');
     }
 
+    // 移动端侧边栏控制
+    function closeMobileSidebars() {
+      document.getElementById('leftSidebar').classList.add('-translate-x-full');
+      document.getElementById('rightSidebar').classList.add('translate-x-full');
+      document.getElementById('mobileBackdrop').classList.add('hidden');
+    }
+
+    function switchView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.view-tab').forEach(t => {
+        const active = t.dataset.view === view;
+        t.classList.toggle('active', active);
+        t.classList.toggle('bg-bg-elevated', active);
+        t.classList.toggle('text-white', active);
+        t.classList.toggle('border', active);
+        t.classList.toggle('border-border-default', active);
+        t.classList.toggle('text-zinc-400', !active);
+      });
+      ['chat', 'workflow', 'logs'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        if (v === view) { sec.classList.remove('hidden'); sec.classList.add('flex'); }
+        else { sec.classList.add('hidden'); sec.classList.remove('flex'); }
+      });
+    }
+
     // ==============================
-    // 5. 事件绑定
+    // 6. 事件绑定
     // ==============================
     function initEvents() {
-      // 视图切换
       document.querySelectorAll('.view-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          const view = tab.dataset.view;
-          state.activeView = view;
-          document.querySelectorAll('.view-tab').forEach(t => {
-            t.classList.remove('active', 'bg-bg-elevated', 'text-white', 'border', 'border-border-default');
-            t.classList.add('text-zinc-400');
-          });
-          tab.classList.add('active', 'bg-bg-elevated', 'text-white', 'border', 'border-border-default');
-          tab.classList.remove('text-zinc-400');
-
-          ['chat', 'workflow', 'logs'].forEach(v => {
-            const sec = document.getElementById(`view-${v}`);
-            if (v === view) {
-              sec.classList.remove('hidden');
-              sec.classList.add('flex');
-            } else {
-              sec.classList.add('hidden');
-              sec.classList.remove('flex');
-            }
-          });
-        });
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
       });
-      // 初始化激活 Tab 样式
-      document.querySelector('.view-tab[data-view="chat"]').classList.add('bg-bg-elevated', 'text-white', 'border', 'border-border-default');
+      switchView('chat');
 
-      // 协作模式开关
       document.getElementById('collabModeToggle').addEventListener('change', (e) => {
         state.collabMode = e.target.checked;
         renderAgentList();
@@ -1301,52 +1414,45 @@
         showToast(state.collabMode ? '已开启多智能体协作模式' : '已切换为单智能体模式');
       });
 
-      // 发送消息
       document.getElementById('sendBtn').addEventListener('click', sendMessage);
       document.getElementById('chatInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          sendMessage();
-        }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
       });
 
-      // 清空对话
       document.getElementById('clearChatBtn').addEventListener('click', () => {
         const convKey = state.collabMode ? '__collab__' : state.activeAgentId;
         state.conversations[convKey] = [];
+        saveJSON(STORAGE_KEYS.conversations, state.conversations);
         renderChat();
         showToast('当前对话已清空');
       });
 
-      // 占位操作提示
+      document.getElementById('exportMdBtn').addEventListener('click', () => exportCurrentChat('md'));
+      document.getElementById('exportJsonBtn').addEventListener('click', () => exportCurrentChat('json'));
+
       document.getElementById('attachMockBtn').addEventListener('click', () => showToast('已挂载上下文占位：architecture_spec.md'));
       document.getElementById('toolQuickBtn').addEventListener('click', () => showToast('已就绪：联网搜索 / 知识库检索'));
 
-      // 参数滑块
       document.getElementById('tempSlider').addEventListener('input', (e) => {
         const a = getActiveAgent();
         a.temperature = parseFloat(e.target.value);
         document.getElementById('tempValue').textContent = a.temperature.toFixed(2);
+        persistAll();
         updateHeaderBadges();
       });
       document.getElementById('tokenSlider').addEventListener('input', (e) => {
         const a = getActiveAgent();
         a.maxTokens = parseInt(e.target.value, 10);
         document.getElementById('tokenValue').textContent = a.maxTokens;
+        persistAll();
       });
 
-      // 复制 Endpoint
       document.getElementById('copyApiBtn').addEventListener('click', () => {
-        const ta = document.createElement('textarea');
-        ta.value = getActiveAgent().endpoint;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
+        const ep = document.getElementById('apiEndpointPreview').textContent;
+        navigator.clipboard?.writeText(ep).catch(() => {});
         showToast('API Endpoint 已复制');
       });
 
-      // 工作流按钮
       document.getElementById('runWorkflowBtn').addEventListener('click', runWorkflow);
       document.getElementById('resetWorkflowBtn').addEventListener('click', () => {
         state.workflowNodes.forEach(n => { n.status = 'idle'; n.latency = '—'; });
@@ -1356,7 +1462,6 @@
         renderWorkflow();
       });
 
-      // 日志筛选
       document.querySelectorAll('.log-filter').forEach(btn => {
         btn.addEventListener('click', () => {
           state.logFilter = btn.dataset.status;
@@ -1368,20 +1473,78 @@
         });
       });
 
-      // 左右侧边栏响应式切换
+      // 移动端侧边栏开关
+      const backdrop = document.getElementById('mobileBackdrop');
+      backdrop.addEventListener('click', closeMobileSidebars);
       document.getElementById('toggleLeftBtn').addEventListener('click', () => {
-        document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+        const ls = document.getElementById('leftSidebar');
+        const opening = ls.classList.contains('-translate-x-full');
+        closeMobileSidebars();
+        if (opening) {
+          ls.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        }
       });
       document.getElementById('toggleRightBtn').addEventListener('click', () => {
         const rs = document.getElementById('rightSidebar');
         if (window.innerWidth >= 1280) {
           rs.classList.toggle('hidden');
         } else {
-          rs.classList.toggle('translate-x-full');
+          const opening = rs.classList.contains('translate-x-full');
+          closeMobileSidebars();
+          if (opening) {
+            rs.classList.remove('translate-x-full');
+            backdrop.classList.remove('hidden');
+          }
         }
       });
-      document.getElementById('closeRightBtn').addEventListener('click', () => {
-        document.getElementById('rightSidebar').classList.add('translate-x-full');
+      document.getElementById('closeRightBtn').addEventListener('click', closeMobileSidebars);
+
+      // BYOK API 设置弹窗
+      const apiModal = document.getElementById('apiSettingsModal');
+      const openApiModal = () => {
+        document.getElementById('byokProvider').value = state.byok.provider;
+        document.getElementById('byokModel').value = state.byok.model;
+        document.getElementById('byokBaseUrl').value = state.byok.baseUrl;
+        document.getElementById('byokApiKey').value = state.byok.apiKey;
+        apiModal.classList.remove('hidden');
+      };
+      const closeApiModal = () => apiModal.classList.add('hidden');
+      document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
+      document.getElementById('closeApiModalBtn').addEventListener('click', closeApiModal);
+      document.getElementById('cancelApiModalBtn').addEventListener('click', closeApiModal);
+      apiModal.addEventListener('click', (e) => { if (e.target === apiModal) closeApiModal(); });
+
+      document.getElementById('byokProvider').addEventListener('change', (e) => {
+        const d = PROVIDER_DEFAULTS[e.target.value];
+        if (d) {
+          document.getElementById('byokModel').value = d.model;
+          document.getElementById('byokBaseUrl').value = d.baseUrl;
+        }
+      });
+
+      document.getElementById('apiSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.byok = {
+          provider: document.getElementById('byokProvider').value,
+          model: document.getElementById('byokModel').value.trim(),
+          baseUrl: document.getElementById('byokBaseUrl').value.trim(),
+          apiKey: document.getElementById('byokApiKey').value.trim()
+        };
+        saveJSON(STORAGE_KEYS.byok, state.byok);
+        updateApiStatusBadge();
+        renderRightPanel();
+        closeApiModal();
+        showToast(state.byok.apiKey ? `已保存 ${state.byok.provider} BYOK 配置` : '已切回本地演示模式');
+      });
+
+      document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+        state.byok.apiKey = '';
+        document.getElementById('byokApiKey').value = '';
+        saveJSON(STORAGE_KEYS.byok, state.byok);
+        updateApiStatusBadge();
+        renderRightPanel();
+        showToast('已清除本地 API Key');
       });
 
       // 接入新智能体弹窗
@@ -1409,21 +1572,12 @@
         const maskedKey = rawKey ? `${rawKey.slice(0, 6)}••••••••${rawKey.slice(-4)}` : 'nx-live-••••••••new9';
 
         const newAgent = {
-          id,
-          name,
-          category,
-          status: 'online',
-          statusText: '在线',
-          icon: '🤖',
-          color: 'from-violet-500 to-indigo-600',
+          id, name, category, status: 'online', statusText: '在线', icon: '🤖', color: 'from-violet-500 to-indigo-600',
           tags: ['自定义接入', category],
           desc: (fd.get('systemPrompt') || '').trim() || `自定义接入的 ${category} 智能体，已就绪。`,
           systemPrompt: (fd.get('systemPrompt') || '').trim(),
           endpoint: (fd.get('endpoint') || '').trim() || `https://api.nexus-hub.ai/v1/agents/${slug}`,
-          apiKey: maskedKey,
-          temperature: 0.6,
-          maxTokens: 2048,
-          tools: toolsObj,
+          apiKey: maskedKey, temperature: 0.6, maxTokens: 2048, tools: toolsObj,
           prompts: [`请介绍你的核心能力与擅长场景`, `协助我完成一项 ${category} 相关任务`]
         };
 
@@ -1433,6 +1587,7 @@
         state.collabMode = false;
         document.getElementById('collabModeToggle').checked = false;
         state.activeAgentId = id;
+        persistAll();
 
         renderCategories();
         renderAgentList();
@@ -1449,23 +1604,43 @@
       const cmdInput = document.getElementById('cmdSearchInput');
       const renderCmdResults = (q = '') => {
         const query = q.toLowerCase();
-        const items = state.agents
+        const actions = [
+          { label: '打开 BYOK API 设置', tag: '设置', run: () => openApiModal() },
+          { label: '导出当前对话为 Markdown (.md)', tag: '导出', run: () => exportCurrentChat('md') },
+          { label: '导出当前对话为 JSON (.json)', tag: '导出', run: () => exportCurrentChat('json') },
+          { label: '切换到工作流编排视图', tag: '视图', run: () => switchView('workflow') },
+          { label: '切换到运行日志视图', tag: '视图', run: () => switchView('logs') }
+        ].filter(a => a.label.toLowerCase().includes(query) || a.tag.includes(query));
+
+        const agentItems = state.agents
           .filter(a => a.name.toLowerCase().includes(query) || a.category.toLowerCase().includes(query))
           .map(a => `
-            <button type="button" data-agent="${a.id}" class="cmd-item w-full px-3 py-2 rounded-lg hover:bg-bg-hover flex items-center justify-between text-left transition cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <span class="text-sm">${a.icon}</span>
-                <span class="text-xs text-zinc-100 font-medium">${a.name}</span>
-              </div>
+            <button type="button" data-agent="${a.id}" class="cmd-agent w-full px-3 py-2 rounded-lg hover:bg-bg-hover flex items-center justify-between text-left transition cursor-pointer">
+              <div class="flex items-center gap-2.5"><span class="text-sm">${a.icon}</span><span class="text-xs text-zinc-100 font-medium">${escapeHtml(a.name)}</span></div>
               <span class="text-[11px] text-zinc-500">${a.category}</span>
             </button>
           `).join('');
-        document.getElementById('cmdResults').innerHTML = items || `<div class="p-4 text-center text-xs text-zinc-500">无匹配智能体</div>`;
-        document.querySelectorAll('.cmd-item').forEach(btn => {
+
+        const actionItems = actions.map((a, idx) => `
+          <button type="button" data-act="${idx}" class="cmd-act w-full px-3 py-2 rounded-lg hover:bg-bg-hover flex items-center justify-between text-left transition cursor-pointer">
+            <span class="text-xs text-indigo-300 font-medium">${a.label}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-zinc-400">${a.tag}</span>
+          </button>
+        `).join('');
+
+        document.getElementById('cmdResults').innerHTML = (actionItems + agentItems) || `<div class="p-4 text-center text-xs text-zinc-500">无匹配项</div>`;
+        document.querySelectorAll('.cmd-act').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cmdModal.classList.add('hidden');
+            actions[Number(btn.dataset.act)].run();
+          });
+        });
+        document.querySelectorAll('.cmd-agent').forEach(btn => {
           btn.addEventListener('click', () => {
             state.collabMode = false;
             document.getElementById('collabModeToggle').checked = false;
             state.activeAgentId = btn.dataset.agent;
+            switchView('chat');
             renderAgentList();
             renderChat();
             renderRightPanel();
@@ -1484,18 +1659,14 @@
       cmdInput.addEventListener('input', (e) => renderCmdResults(e.target.value));
       cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) cmdModal.classList.add('hidden'); });
       window.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          openCmd();
-        } else if (e.key === 'Escape') {
-          cmdModal.classList.add('hidden');
-          modal.classList.add('hidden');
-        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+        else if (e.key === 'Escape') { cmdModal.classList.add('hidden'); modal.classList.add('hidden'); apiModal.classList.add('hidden'); }
       });
     }
 
     // 启动初始化
     window.addEventListener('DOMContentLoaded', () => {
+      updateApiStatusBadge();
       renderCategories();
       renderAgentList();
       renderChat();
